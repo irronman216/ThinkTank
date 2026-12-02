@@ -91,8 +91,9 @@ def generate_transformers(
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
-        torch_dtype=dtype,
+        dtype=dtype,
         device_map="auto",
+        use_kernels=False,
     )
     model.eval()
 
