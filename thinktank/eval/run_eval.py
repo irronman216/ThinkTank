@@ -4,16 +4,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from thinktank.eval.behavior_metrics import compute_behavior_metrics, extract_answer_tag
+from thinktank.eval.behavior_metrics import compute_behavior_metrics
 from thinktank.eval.pass_at_k import mean_pass_at_k
 from thinktank.prompts import build_messages, format_plain_prompt
+from thinktank.rewards.math_verifier import extract_answer, verify_math_answer
 
 
 def extract_gsm8k_gold(answer_text: str) -> str:
@@ -24,31 +24,13 @@ def extract_gsm8k_gold(answer_text: str) -> str:
 
 
 def extract_prediction(output_text: str) -> str:
-    """Extract predicted answer from <answer> tags, or fallback to last boxed/line."""
-    tagged = extract_answer_tag(output_text)
-    if tagged is not None:
-        return tagged
-    boxed = re.findall(r"\\boxed\{([^}]*)\}", output_text)
-    if boxed:
-        return boxed[-1].strip()
-    lines = [line.strip() for line in output_text.strip().splitlines() if line.strip()]
-    return lines[-1] if lines else ""
+    """Extract predicted answer using the shared Phase 1 verifier."""
+    return extract_answer(output_text)
 
 
 def is_answer_correct(prediction: str, gold: str) -> bool:
-    """Verify prediction against gold answer using math_verify with normalized fallback."""
-    try:
-        from math_verify import parse, verify
-
-        parsed_gold = parse(gold)
-        parsed_pred = parse(prediction)
-        if verify(parsed_gold, parsed_pred):
-            return True
-    except Exception:
-        pass
-
-    norm = lambda s: s.replace(",", "").replace("$", "").strip().lower()  # noqa: E731
-    return norm(prediction) == norm(gold) and norm(gold) != ""
+    """Verify prediction against gold answer using the shared Phase 1 verifier."""
+    return verify_math_answer(prediction, gold)
 
 
 def load_eval_dataset(name: str, split: str, max_samples: int | None) -> list[dict[str, str]]:
