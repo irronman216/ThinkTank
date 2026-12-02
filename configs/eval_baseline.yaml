@@ -1,0 +1,17 @@
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+backend: transformers  # 'transformers' (local Windows/GPU) or 'vllm' (Linux/WSL2)
+datasets:
+  - name: gsm8k
+    split: test
+    max_samples: 100  # set to null for full split
+  - name: math500
+    split: test
+    max_samples: 100  # set to null for full split
+generation:
+  temperature: 0.0
+  top_p: 1.0
+  max_new_tokens: 1024
+  num_samples: 1
+  batch_size: 8
+seed: 42
+output_dir: results/baselines
