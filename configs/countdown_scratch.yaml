@@ -1,0 +1,41 @@
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+seed: 42
+output_dir: results/scratch_countdown
+
+dataset:
+  data_dir: data/countdown
+  train_size: 1000
+  test_size: 100
+  num_operands: 4
+
+# LoRA & memory settings (tuned for 8 GB VRAM)
+use_lora: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+gradient_checkpointing: true
+
+# GRPO hyperparameters
+total_steps: 100
+prompts_per_step: 2
+group_size: 8
+micro_batch_size: 4
+num_ppo_epochs: 1
+max_new_tokens: 384
+temperature: 0.8
+top_p: 0.95
+
+learning_rate: 1.0e-5
+weight_decay: 0.0
+max_grad_norm: 1.0
+clip_eps: 0.2
+kl_beta: 0.04
+format_weight: 0.1
+normalize_std: true
+length_normalize: true
+
+eval_every: 25
+save_every: 50
+use_wandb: false
+wandb_project: thinktank
+run_name: scratch_countdown_0.5b
