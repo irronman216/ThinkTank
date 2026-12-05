@@ -3,10 +3,10 @@ seed: 42
 output_dir: results/scratch_countdown
 
 dataset:
-  data_dir: data/countdown
+  data_dir: data/countdown_3
   train_size: 1000
   test_size: 100
-  num_operands: 4
+  num_operands: 3
 
 # LoRA & memory settings (tuned for 8 GB VRAM)
 use_lora: true
@@ -31,6 +31,7 @@ max_grad_norm: 1.0
 clip_eps: 0.2
 kl_beta: 0.04
 format_weight: 0.1
+partial_format: true
 normalize_std: true
 length_normalize: true
 

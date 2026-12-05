@@ -9,6 +9,8 @@ dist/
 build/
 
 # ML artifacts & logs
+data/
+results/*/step_*/
 wandb/
 outputs/
 checkpoints/

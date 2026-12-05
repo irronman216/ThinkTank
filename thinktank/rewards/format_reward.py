@@ -27,3 +27,19 @@ def has_strict_format(text: str) -> bool:
 def format_reward(text: str, weight: float = 1.0) -> float:
     """Return `weight` if output strictly follows the think/answer tag format, else 0.0."""
     return weight if has_strict_format(text) else 0.0
+
+
+def partial_format_reward(text: str, weight: float = 1.0) -> float:
+    """Shaped format reward giving partial credit for <think> and <answer> tags."""
+    if not text:
+        return 0.0
+    if has_strict_format(text):
+        return weight
+    score = 0.0
+    if text.count("<think>") == 1 and text.count("</think>") == 1:
+        if text.index("<think>") < text.index("</think>"):
+            score += 0.25 * weight
+    if text.count("<answer>") == 1 and text.count("</answer>") == 1:
+        if text.index("<answer>") < text.index("</answer>"):
+            score += 0.25 * weight
+    return score

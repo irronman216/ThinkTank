@@ -21,7 +21,7 @@ from thinktank.grpo_scratch.loss import compute_token_logprobs, grpo_loss
 from thinktank.grpo_scratch.sampler import sample_group_rollouts
 from thinktank.prompts import build_messages, format_plain_prompt
 from thinktank.rewards.countdown_verifier import countdown_correctness_reward
-from thinktank.rewards.format_reward import format_reward
+from thinktank.rewards.format_reward import format_reward, partial_format_reward
 
 
 def format_prompt_for_model(tokenizer: Any, problem: str) -> str:
@@ -226,6 +226,7 @@ def train(config: dict[str, Any], resume_dir: Path | None = None) -> None:
     micro_batch_size = int(config.get("micro_batch_size", 4))
     max_new_tokens = int(config.get("max_new_tokens", 384))
     format_weight = float(config.get("format_weight", 0.1))
+    use_partial_format = bool(config.get("partial_format", True))
     clip_eps = float(config.get("clip_eps", 0.2))
     kl_beta = float(config.get("kl_beta", 0.04))
     normalize_std = bool(config.get("normalize_std", True))
@@ -271,7 +272,11 @@ def train(config: dict[str, Any], resume_dir: Path | None = None) -> None:
             for g_idx in range(group_size):
                 text = rollout.completion_texts[p_idx * group_size + g_idx]
                 c_rew = countdown_correctness_reward(text, item["numbers"], item["target"])
-                f_rew = format_reward(text, weight=format_weight)
+                f_rew = (
+                    partial_format_reward(text, weight=format_weight)
+                    if use_partial_format
+                    else format_reward(text, weight=format_weight)
+                )
                 rewards_list.append(c_rew + f_rew)
                 correct_count += int(c_rew > 0.0)
                 format_count += int(f_rew > 0.0)

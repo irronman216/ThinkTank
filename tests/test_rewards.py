@@ -7,7 +7,7 @@ from thinktank.rewards.countdown_verifier import (
     countdown_correctness_reward,
     verify_countdown_equation,
 )
-from thinktank.rewards.format_reward import format_reward, has_strict_format
+from thinktank.rewards.format_reward import format_reward, has_strict_format, partial_format_reward
 from thinktank.rewards.math_verifier import (
     extract_answer,
     math_correctness_reward,
@@ -35,6 +35,12 @@ def test_format_reward_cases() -> None:
     for case in bad_cases:
         assert not has_strict_format(case), f"Expected invalid format for: {case!r}"
         assert format_reward(case) == 0.0
+
+    assert partial_format_reward(
+        "<think>step</think><answer>42</answer>", weight=0.4
+    ) == pytest.approx(0.4)
+    assert partial_format_reward("Here: <think>step</think> ok", weight=0.4) == pytest.approx(0.1)
+    assert partial_format_reward("Answer: <answer>42</answer>", weight=0.4) == pytest.approx(0.1)
 
 
 def test_math_extraction_tricky_cases() -> None:
