@@ -1,0 +1,38 @@
+model_name: Qwen/Qwen2.5-Math-1.5B
+output_dir: outputs/math_grpo_1.5b
+run_name: math_grpo_1.5b
+seed: 42
+
+dataset:
+  name: math
+  split: train
+  max_samples: null  # full 7.5k/12.5k split
+
+rewards:
+  use_format_reward: true
+  format_weight: 0.1
+  partial_format: true
+
+use_lora: true
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.05
+
+trl:
+  learning_rate: 5.0e-6
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  num_generations: 8
+  max_prompt_length: 512
+  max_completion_length: 1024
+  max_steps: 600
+  beta: 0.04
+  scale_rewards: true
+  loss_type: grpo
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 5
+  save_steps: 100
+  use_vllm: true  # run on Colab/Linux/RunPod A100/H100
+  report_to: wandb
