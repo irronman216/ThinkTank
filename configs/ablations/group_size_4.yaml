@@ -1,0 +1,38 @@
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+output_dir: outputs/ablations/group_size_4
+run_name: ablation_group_size_4
+seed: 42
+
+dataset:
+  name: gsm8k
+  split: train
+  max_samples: 2000
+
+rewards:
+  use_format_reward: true
+  format_weight: 0.1
+  partial_format: true
+
+use_lora: true
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+
+trl:
+  learning_rate: 1.0e-5
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  num_generations: 4  # Ablation: G=4 vs baseline G=8
+  max_prompt_length: 512
+  max_completion_length: 768
+  max_steps: 300
+  beta: 0.04
+  scale_rewards: true
+  loss_type: grpo
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 5
+  save_steps: 50
+  use_vllm: true
+  report_to: wandb
