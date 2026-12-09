@@ -1,32 +1,61 @@
 # ThinkTank
 
-> Teaching a small language model to think using only right-or-wrong feedback (RLVR with GRPO).
+> Teaching a small language model to think, using only right-or-wrong feedback (RLVR with GRPO).
 
-See [ThinkTank_Plan.md](ThinkTank_Plan.md) for the full research plan, architecture, and build phases.
+ThinkTank implements **Group Relative Policy Optimization (GRPO)** from scratch in PyTorch and scales it with **Hugging Face TRL + vLLM** on `Qwen2.5` (0.5B–1.5B) models, paired with an interactive Next.js research website.
 
-## Setup (Local with `uv`)
+---
+
+## Verified Local Results (`Qwen/Qwen2.5-0.5B-Instruct`, RTX 5070 8 GB)
+
+| Experiment | Metric | Result | Notes |
+|---|---|---|---|
+| **Phase 0 Baseline** | GSM8K (`test[:100]`) `pass@1` | **36.0%** | `0.0%` `<think>`/`<answer>` tag compliance |
+| **Phase 0 Baseline** | MATH-500 (`test[:100]`) `pass@1` | **35.0%** | `8.0%` self-check phrase rate |
+| **Phase 2 Scratch GRPO** (3-op Countdown, 100 steps) | Format compliance | **0.0% → 100.0%** | `eval_accuracy`: `0% → 2%`; length collapsed `270 → 76` tokens |
+
+Full run details and commands are recorded in [docs/experiment_log.md](docs/experiment_log.md) and [docs/report.md](docs/report.md).
+
+---
+
+## Repository Structure
+
+- `thinktank/rewards/` — `math_verifier.py` (`math-verify` + `sympy` fallback), `countdown_verifier.py` (AST + `Fraction`), `format_reward.py` (strict & partial)
+- `thinktank/grpo_scratch/` — from-scratch PyTorch GRPO (`sampler.py`, `advantage.py`, `loss.py`, `trainer.py`)
+- `thinktank/training/` — scaled `GRPOTrainer` + `vLLM` pipeline (`run_trl_grpo.py`)
+- `thinktank/eval/` — `pass@k`, behavioral metrics, baseline harness (`run_eval.py`)
+- `thinktank/analysis/` — `hacking_audit.py` and `plots.py`
+- `thinktank/api/` — optional FastAPI `/compare` backend (`server.py`)
+- `configs/` — YAML configs for baselines, Countdown, GSM8K, MATH, and 5 ablations
+- `web/` — Next.js + Tailwind + Recharts + Framer Motion research website
+
+---
+
+## Quickstart
 
 ```powershell
+# 1. Local environment (Python 3.12 via uv)
 uv venv --python 3.12
 .\.venv\Scripts\Activate.ps1
 uv pip install -e ".[dev]"
-```
 
-For CUDA PyTorch on Windows/Linux, install the matching CUDA wheel if needed:
-
-```powershell
-uv pip install torch --index-url https://download.pytorch.org/whl/cu128
-```
-
-## Quick Checks
-
-```powershell
-pytest
+# 2. Run lint & unit tests (36 tests)
 ruff check .
+pytest
+
+# 3. Phase 0 baseline & Phase 2 scratch GRPO
+python -m thinktank.eval.run_eval --config configs/eval_baseline.yaml
+python -m thinktank.grpo_scratch.trainer --config configs/countdown_scratch.yaml
+
+# 4. Sync results & preview website
+python scripts/export_results.py
+cd web && npm install && npm run dev
 ```
 
-## Phase 0: Baseline Evaluation
+### Scaled Cloud Runs (Colab / RunPod Linux + `vLLM`)
 
-```powershell
-python -m thinktank.eval.run_eval --config configs/eval_baseline.yaml
+```bash
+pip install -e ".[scaled]"
+python -m thinktank.training.run_trl_grpo --config configs/gsm8k_grpo_0.5b.yaml
+python -m thinktank.training.run_trl_grpo --config configs/math_grpo_1.5b.yaml
 ```

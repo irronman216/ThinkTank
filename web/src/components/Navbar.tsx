@@ -6,6 +6,7 @@ import { Brain, ExternalLink } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview" },
+  { href: "/playground", label: "Playground" },
   { href: "/time-machine", label: "Time Machine" },
   { href: "/training-lab", label: "Training Lab" },
   { href: "/how-grpo-works", label: "How GRPO Works" },
