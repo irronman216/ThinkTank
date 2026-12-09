@@ -1,0 +1,28 @@
+{
+  "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+  "source_file": "results\\baselines\\Qwen_Qwen2.5-0.5B-Instruct_20261202_172244.json",
+  "datasets": {
+    "gsm8k": {
+      "num_flagged": 1,
+      "num_aha_examples": 0,
+      "flagged_samples": [
+        {
+          "problem": "A company pays each of its employees $600 in a month. The company has a policy of increasing the salaries of each of its employees by 10% of the initial salary every year for those who've stayed in the company for five years. If Sylvie just clocked 5 years in the company last December, what's her annual salary after three more years of service?",
+          "gold": "9360",
+          "flags": [
+            "repetitive_loop"
+          ],
+          "correct": false,
+          "completion": "To determine Sylvie's annual salary after three more years of service, we need to follow these steps:\n\n1. **Calculate the initial salary:**\n   - The initial salary is $600 per month.\n   - There are 12 months in a year.\n   \\[\n   \\text{Initial Salary} = 600 \\times 12 = 7200 \\text{ dollars}\n   \\]\n\n2. **Determine the increase rate:**\n   - The company increases the salaries by 10% of the initial salary every year.\n\n3. **Calculate the new salary after one year:**\n   - Increase by 10%:\n   \\[\n   \\text{Increase} = 7200 \\times 0.10 = 720 \\text{ dollars}\n   \\]\n   - New salary after one year:\n   \\[\n   \\te"
+        }
+      ],
+      "aha_samples": []
+    },
+    "math500": {
+      "num_flagged": 0,
+      "num_aha_examples": 0,
+      "flagged_samples": [],
+      "aha_samples": []
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "problems": [
+    {
+      "id": "countdown-3op-1",
+      "title": "3-Operand Countdown: [12, 4, 3] → 36",
+      "prompt": "Using the numbers [12, 4, 3], create an arithmetic equation using +, -, *, / and parentheses that equals 36. Use each number exactly once.",
+      "target": "36",
+      "checkpoints": [
+        {
+          "step": 0,
+          "label": "Step 0 (Base 0.5B)",
+          "format_ok": false,
+          "correct": false,
+          "tokens": 140,
+          "think": "No <think> tag produced by untouched base model.",
+          "answer": "12 * 3 = 36 (missing 4)"
+        },
+        {
+          "step": 25,
+          "label": "Step 25 (Early RL)",
+          "format_ok": false,
+          "correct": false,
+          "tokens": 107,
+          "think": "We need 36 using 12, 4, 3. Maybe 12 * 4 = 48, 48 - 3 = 45. Wait, 12 * 3 = 36.",
+          "answer": "(12 * 3)"
+        },
+        {
+          "step": 50,
+          "label": "Step 50 (Format Emerging)",
+          "format_ok": true,
+          "correct": false,
+          "tokens": 61,
+          "think": "Try 12 * (4 - 3) = 12. Try (12 + 4) * 3 = 48.",
+          "answer": "(12 + 4) * 3"
+        },
+        {
+          "step": 100,
+          "label": "Step 100 (Countdown GRPO)",
+          "format_ok": true,
+          "correct": true,
+          "tokens": 47,
+          "think": "12 * 3 = 36, and 4 / 4 isn't available, wait: (12 - 3) * 4 = 9 * 4 = 36!",
+          "answer": "(12 - 3) * 4"
+        }
+      ]
+    },
+    {
+      "id": "gsm8k-baseline-1",
+      "title": "GSM8K Baseline Sample (Untouched 0.5B)",
+      "prompt": "A robe takes 2 bolts of blue fiber and half that much white fiber. How many bolts in total does it take?",
+      "target": "3",
+      "checkpoints": [
+        {
+          "step": 0,
+          "label": "Step 0 (Base 0.5B)",
+          "format_ok": false,
+          "correct": true,
+          "tokens": 92,
+          "think": "Untouched model solved in prose without <think> tags: 2 blue + (2 / 2 = 1) white = 3 bolts.",
+          "answer": "\\boxed{3}"
+        }
+      ]
+    }
+  ]
+}
