@@ -70,6 +70,7 @@ def build_grpo_config_kwargs(
         "scale_rewards": bool(trl_cfg.get("scale_rewards", True)),
         "loss_type": str(trl_cfg.get("loss_type", "grpo")),
         "bf16": bool(trl_cfg.get("bf16", True)),
+        "fp16": bool(trl_cfg.get("fp16", False)),
         "gradient_checkpointing": bool(trl_cfg.get("gradient_checkpointing", True)),
         "logging_steps": int(trl_cfg.get("logging_steps", 5)),
         "save_steps": int(trl_cfg.get("save_steps", 50)),
@@ -84,8 +85,14 @@ def build_grpo_config_kwargs(
 
 def train_trl(config: dict[str, Any]) -> None:
     """Launch TRL GRPOTrainer from YAML configuration."""
+    import torch
     from peft import LoraConfig
     from trl import GRPOConfig, GRPOTrainer
+
+    # Pre-Ampere GPUs (e.g. T4, compute capability 7.5) lack hardware bf16 gemm.
+    if torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] < 8:
+        config.setdefault("trl", {})["bf16"] = False
+        config["trl"]["fp16"] = True
 
     ds_cfg = config["dataset"]
     train_ds = load_math_train_dataset(
