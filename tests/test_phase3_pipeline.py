@@ -7,6 +7,7 @@ import yaml
 
 from thinktank.data.prepare_math import extract_gsm8k_gold, format_math_record
 from thinktank.training.run_trl_grpo import (
+    build_grpo_config_kwargs,
     make_correctness_reward_func,
     make_format_reward_func,
 )
@@ -51,3 +52,9 @@ def test_phase3_configs_valid_yaml(cfg_path: Path) -> None:
     assert "model_name" in cfg
     assert "trl" in cfg
     assert "dataset" in cfg
+
+
+def test_build_grpo_config_kwargs_filters_unsupported() -> None:
+    cfg = yaml.safe_load(Path("configs/gsm8k_grpo_0.5b.yaml").read_text(encoding="utf-8"))
+    filtered = build_grpo_config_kwargs(cfg, supported_params={"output_dir", "learning_rate"})
+    assert filtered == {"output_dir": "outputs/gsm8k_grpo_0.5b", "learning_rate": 1e-5}

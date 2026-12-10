@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import inspect
 from pathlib import Path
 from typing import Any
 
@@ -48,6 +49,39 @@ def make_format_reward_func(*, weight: float = 0.1, partial: bool = True):
     return format_reward_func
 
 
+def build_grpo_config_kwargs(
+    config: dict[str, Any],
+    supported_params: set[str] | None = None,
+) -> dict[str, Any]:
+    """Build GRPOConfig kwargs, filtering to parameters supported by installed TRL."""
+    trl_cfg = config["trl"]
+    raw_kwargs: dict[str, Any] = {
+        "output_dir": config["output_dir"],
+        "run_name": config.get("run_name", "thinktank_trl"),
+        "learning_rate": float(trl_cfg.get("learning_rate", 1e-5)),
+        "per_device_train_batch_size": int(trl_cfg.get("per_device_train_batch_size", 2)),
+        "gradient_accumulation_steps": int(trl_cfg.get("gradient_accumulation_steps", 4)),
+        "num_generations": int(trl_cfg.get("num_generations", 8)),
+        "max_prompt_length": int(trl_cfg.get("max_prompt_length", 512)),
+        "max_completion_length": int(trl_cfg.get("max_completion_length", 1024)),
+        "num_train_epochs": float(trl_cfg.get("num_train_epochs", 1)),
+        "max_steps": int(trl_cfg.get("max_steps", -1)),
+        "beta": float(trl_cfg.get("beta", 0.04)),
+        "scale_rewards": bool(trl_cfg.get("scale_rewards", True)),
+        "loss_type": str(trl_cfg.get("loss_type", "grpo")),
+        "bf16": bool(trl_cfg.get("bf16", True)),
+        "gradient_checkpointing": bool(trl_cfg.get("gradient_checkpointing", True)),
+        "logging_steps": int(trl_cfg.get("logging_steps", 5)),
+        "save_steps": int(trl_cfg.get("save_steps", 50)),
+        "use_vllm": bool(trl_cfg.get("use_vllm", False)),
+        "report_to": trl_cfg.get("report_to", "wandb"),
+        "seed": int(config.get("seed", 42)),
+    }
+    if supported_params is None:
+        return raw_kwargs
+    return {k: v for k, v in raw_kwargs.items() if k in supported_params}
+
+
 def train_trl(config: dict[str, Any]) -> None:
     """Launch TRL GRPOTrainer from YAML configuration."""
     from peft import LoraConfig
@@ -71,29 +105,8 @@ def train_trl(config: dict[str, Any]) -> None:
             )
         )
 
-    trl_cfg = config["trl"]
-    grpo_args = GRPOConfig(
-        output_dir=config["output_dir"],
-        run_name=config.get("run_name", "thinktank_trl"),
-        learning_rate=float(trl_cfg.get("learning_rate", 1e-5)),
-        per_device_train_batch_size=int(trl_cfg.get("per_device_train_batch_size", 2)),
-        gradient_accumulation_steps=int(trl_cfg.get("gradient_accumulation_steps", 4)),
-        num_generations=int(trl_cfg.get("num_generations", 8)),
-        max_prompt_length=int(trl_cfg.get("max_prompt_length", 512)),
-        max_completion_length=int(trl_cfg.get("max_completion_length", 1024)),
-        num_train_epochs=float(trl_cfg.get("num_train_epochs", 1)),
-        max_steps=int(trl_cfg.get("max_steps", -1)),
-        beta=float(trl_cfg.get("beta", 0.04)),
-        scale_rewards=bool(trl_cfg.get("scale_rewards", True)),
-        loss_type=str(trl_cfg.get("loss_type", "grpo")),
-        bf16=bool(trl_cfg.get("bf16", True)),
-        gradient_checkpointing=bool(trl_cfg.get("gradient_checkpointing", True)),
-        logging_steps=int(trl_cfg.get("logging_steps", 5)),
-        save_steps=int(trl_cfg.get("save_steps", 50)),
-        use_vllm=bool(trl_cfg.get("use_vllm", False)),
-        report_to=trl_cfg.get("report_to", "wandb"),
-        seed=int(config.get("seed", 42)),
-    )
+    supported = set(inspect.signature(GRPOConfig.__init__).parameters.keys())
+    grpo_args = GRPOConfig(**build_grpo_config_kwargs(config, supported))
 
     peft_config = None
     if config.get("use_lora", True):
