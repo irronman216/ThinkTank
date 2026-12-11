@@ -12,6 +12,7 @@ build/
 /data/
 results/*/step_*/
 thinktank_colab_results/
+thinktank_colab_results_new/
 *.zip
 wandb/
 outputs/

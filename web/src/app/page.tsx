@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ArrowRight, FlaskConical, History, Sparkles, Terminal } from "lucide-react";
 
 const STATS = [
-  { label: "GSM8K Base (0.5B)", value: "36.0%", note: "Qwen2.5-0.5B-Instruct (test[:100])" },
-  { label: "MATH-500 Base (0.5B)", value: "35.0%", note: "math-verify equivalence check" },
+  { label: "GSM8K (0.5B RL)", value: "36% → 45%", note: "+9.0 pts after 300 TRL+vLLM steps" },
+  { label: "MATH-500 (0.5B)", value: "35% / 32%", note: "Base vs. GSM8K-only OOD eval" },
   { label: "Countdown Tag Rate", value: "0% → 100%", note: "100-step scratch GRPO" },
-  { label: "Verified Unit Tests", value: "36 / 36", note: "Verifiers, GRPO, TRL, Audit" },
+  { label: "Verified Unit Tests", value: "37 / 37", note: "Verifiers, GRPO, TRL, Audit" },
 ];
 
 const CARDS = [

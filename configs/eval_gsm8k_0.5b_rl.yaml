@@ -1,0 +1,18 @@
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+adapter_path: thinktank_colab_results_new/outputs/gsm8k_grpo_0.5b
+backend: transformers
+datasets:
+  - name: gsm8k
+    split: test
+    max_samples: 100
+  - name: math500
+    split: test
+    max_samples: 100
+generation:
+  temperature: 0.0
+  top_p: 1.0
+  max_new_tokens: 1024
+  num_samples: 1
+  batch_size: 8
+seed: 42
+output_dir: results/evals

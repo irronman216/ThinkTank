@@ -17,30 +17,33 @@ type MetricRow = {
   mean_reward: number;
   correct_rate: number;
   format_rate: number;
-  self_check_rate: number;
+  self_check_rate?: number;
   avg_completion_tokens: number;
   kl: number;
 };
 
 const METRICS = [
-  { key: "format_rate", label: "Format Rate", color: "#34d399" },
+  { key: "correct_rate", label: "Correctness Rate", color: "#22c55e" },
   { key: "mean_reward", label: "Mean Reward", color: "#38bdf8" },
+  { key: "format_rate", label: "Format Rate", color: "#34d399" },
   { key: "avg_completion_tokens", label: "Avg Completion Tokens", color: "#fbbf24" },
   { key: "kl", label: "KL Divergence", color: "#f472b6" },
-  { key: "self_check_rate", label: "Self-Check Rate", color: "#a78bfa" },
 ] as const;
 
 export default function TrainingLabPage() {
-  const rawRows = (labData.runs.scratch_countdown ?? []) as MetricRow[];
-  const hasTwoSegments = rawRows.length > 100;
+  const runsMap = labData.runs as Record<string, MetricRow[]>;
+  const gsm8kRows = runsMap["gsm8k_grpo_0.5b"] ?? [];
+  const countdownRows = runsMap["scratch_countdown"] ?? [];
+  const hasGsm8k = gsm8kRows.length > 0;
 
-  const [segment, setSegment] = useState<"3op" | "4op">(hasTwoSegments ? "3op" : "4op");
-  const [metric, setMetric] = useState<(typeof METRICS)[number]["key"]>("format_rate");
+  const [runKey, setRunKey] = useState<"gsm8k" | "3op" | "4op">(hasGsm8k ? "gsm8k" : "3op");
+  const [metric, setMetric] = useState<(typeof METRICS)[number]["key"]>("correct_rate");
 
   const rows = useMemo(() => {
-    if (!hasTwoSegments) return rawRows;
-    return segment === "4op" ? rawRows.slice(0, 100) : rawRows.slice(100);
-  }, [rawRows, hasTwoSegments, segment]);
+    if (runKey === "gsm8k") return gsm8kRows;
+    if (countdownRows.length <= 100) return countdownRows;
+    return runKey === "4op" ? countdownRows.slice(0, 100) : countdownRows.slice(100);
+  }, [gsm8kRows, countdownRows, runKey]);
 
   const activeMetric = METRICS.find((m) => m.key === metric) ?? METRICS[0];
 
@@ -55,26 +58,38 @@ export default function TrainingLabPage() {
           </p>
         </div>
 
-        {hasTwoSegments && (
-          <div className="flex rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">
+        <div className="flex flex-wrap rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">
+          {hasGsm8k && (
             <button
-              onClick={() => setSegment("3op")}
+              onClick={() => setRunKey("gsm8k")}
               className={`rounded-md px-3 py-1.5 font-medium transition ${
-                segment === "3op" ? "bg-emerald-500 text-zinc-950" : "text-zinc-400 hover:text-white"
+                runKey === "gsm8k"
+                  ? "bg-emerald-500 text-zinc-950"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              Run 2: 3-Op + Partial Format
+              Run 3: GSM8K 0.5B (TRL+vLLM)
             </button>
+          )}
+          <button
+            onClick={() => setRunKey("3op")}
+            className={`rounded-md px-3 py-1.5 font-medium transition ${
+              runKey === "3op" ? "bg-emerald-500 text-zinc-950" : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            Run 2: Countdown 3-Op
+          </button>
+          {countdownRows.length > 100 && (
             <button
-              onClick={() => setSegment("4op")}
+              onClick={() => setRunKey("4op")}
               className={`rounded-md px-3 py-1.5 font-medium transition ${
-                segment === "4op" ? "bg-emerald-500 text-zinc-950" : "text-zinc-400 hover:text-white"
+                runKey === "4op" ? "bg-emerald-500 text-zinc-950" : "text-zinc-400 hover:text-white"
               }`}
             >
-              Run 1: 4-Op Strict Format
+              Run 1: Countdown 4-Op
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">

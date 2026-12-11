@@ -59,6 +59,7 @@ def generate_transformers(
     model_name: str,
     prompts: list[str],
     gen_cfg: dict[str, Any],
+    adapter_path: str | None = None,
 ) -> list[list[str]]:
     """Generate num_samples completions per prompt using Hugging Face transformers."""
     import torch
@@ -77,6 +78,10 @@ def generate_transformers(
         device_map="auto",
         use_kernels=False,
     )
+    if adapter_path:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, adapter_path)
     model.eval()
 
     num_samples = int(gen_cfg.get("num_samples", 1))
@@ -176,7 +181,9 @@ def run_evaluation(config: dict[str, Any]) -> dict[str, Any]:
         if backend == "vllm":
             completions_per_item = generate_vllm(model_name, prompts, gen_cfg)
         elif backend == "transformers":
-            completions_per_item = generate_transformers(model_name, prompts, gen_cfg)
+            completions_per_item = generate_transformers(
+                model_name, prompts, gen_cfg, adapter_path=config.get("adapter_path")
+            )
         else:
             raise ValueError(f"Unknown backend: {backend}")
 

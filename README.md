@@ -13,6 +13,7 @@ ThinkTank implements **Group Relative Policy Optimization (GRPO)** from scratch 
 | **Phase 0 Baseline** | GSM8K (`test[:100]`) `pass@1` | **36.0%** | `0.0%` `<think>`/`<answer>` tag compliance |
 | **Phase 0 Baseline** | MATH-500 (`test[:100]`) `pass@1` | **35.0%** | `8.0%` self-check phrase rate |
 | **Phase 2 Scratch GRPO** (3-op Countdown, 100 steps) | Format compliance | **0.0% → 100.0%** | `eval_accuracy`: `0% → 2%`; length collapsed `270 → 76` tokens |
+| **Phase 3 TRL + vLLM** (GSM8K 0.5B, 300 steps) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 45.0%** | **+9.0 pts**; train length `187 → 284` tokens; MATH-500 OOD: `32.0%` |
 
 Full run details and commands are recorded in [docs/experiment_log.md](docs/experiment_log.md) and [docs/report.md](docs/report.md).
 

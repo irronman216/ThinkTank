@@ -48,3 +48,23 @@ Running log of all baselines, training runs, and audits. Updated after every exp
   - `avg_completion_tokens`: `270.3` (step 1) → `75.6` (step 100)
   - `kl`: `0.000` → `0.063` (bounded)
 - **Finding:** Scratch GRPO loop learns cleanly (`format_rate` → 100%), and `avg_completion_tokens` shrank due to dense format reward + length normalization—motivating dense-accuracy math runs (GSM8K/MATH) and the Dr. GRPO ablation in Phase 3–4.
+
+---
+
+## Run 3: Phase 3 Scaled TRL + vLLM — GSM8K (`Qwen/Qwen2.5-0.5B-Instruct`)
+- **Date:** 2026-12-11
+- **Hardware:** Google Colab Tesla T4 (16 GB VRAM), `fp16` (auto-switched from `bf16` for SM 7.5), LoRA `r=16`, `use_vllm: true`
+- **Config:** `configs/gsm8k_grpo_0.5b.yaml` (`max_steps: 300`, `num_generations: 8`, `beta: 0.04`)
+- **Command:** `python -m thinktank.training.run_trl_grpo --config configs/colab_active.yaml`
+- **Artifacts:**
+  - `results/gsm8k_grpo_0.5b/metrics.jsonl`
+  - `results/evals/Qwen_Qwen2.5-0.5B-Instruct_20261211_050548.json`
+  - `results/evals/Qwen_Qwen2.5-0.5B-Instruct_20261211_050548_audit.json`
+- **Training Curve:**
+  - Correctness reward: `22.5%` (step 5) → **`45.0%`** (step 300)
+  - Mean completion length: `187.5` (step 5) → **`284.2`** tokens (step 300)
+  - KL: `0.00003` → `0.0109` | Entropy: `0.517` → `0.252`
+- **Held-out Eval (`test[:100]`, exact same harness as Run 0):**
+  - **GSM8K:** `36.0%` → **`45.0%`** (**+9.0 pts**), `avg_word_length: 167.8 → 178.4`, `self_check_rate: 0.0% → 3.0%`
+  - **MATH-500 (OOD):** `35.0%` → `32.0%` (`avg_word_length: 245.0 → 257.8`, `self_check_rate: 8.0% → 9.0%`)
+- **Finding:** Training on GSM8K with dense baseline accuracy (+36%) doubled training reward and boosted held-out GSM8K accuracy by +9%, with longer responses and emerging self-checks—without the length collapse seen on sparse Countdown. Slight -3% on OOD MATH-500 highlights domain specificity of 0.5B GSM8K RL.
