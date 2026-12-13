@@ -11,8 +11,7 @@ build/
 # ML artifacts & logs
 /data/
 results/*/step_*/
-thinktank_colab_results/
-thinktank_colab_results_new/
+thinktank_colab_results*/
 *.zip
 wandb/
 outputs/

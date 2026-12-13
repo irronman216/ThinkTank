@@ -68,3 +68,22 @@ Running log of all baselines, training runs, and audits. Updated after every exp
   - **GSM8K:** `36.0%` → **`45.0%`** (**+9.0 pts**), `avg_word_length: 167.8 → 178.4`, `self_check_rate: 0.0% → 3.0%`
   - **MATH-500 (OOD):** `35.0%` → `32.0%` (`avg_word_length: 245.0 → 257.8`, `self_check_rate: 8.0% → 9.0%`)
 - **Finding:** Training on GSM8K with dense baseline accuracy (+36%) doubled training reward and boosted held-out GSM8K accuracy by +9%, with longer responses and emerging self-checks—without the length collapse seen on sparse Countdown. Slight -3% on OOD MATH-500 highlights domain specificity of 0.5B GSM8K RL.
+
+---
+
+## Run 4: Phase 4 Ablation — Dr. GRPO on GSM8K (`Qwen/Qwen2.5-0.5B-Instruct`)
+- **Date:** 2026-12-13
+- **Hardware:** Google Colab Tesla T4 (16 GB VRAM), `fp16`, LoRA `r=16`, `use_vllm: true`
+- **Config:** `configs/ablations/dr_grpo.yaml` (`scale_rewards: false`, `loss_type: dr_grpo`, `max_steps: 300`)
+- **Artifacts:**
+  - `results/dr_grpo_0.5b/metrics.jsonl`
+  - `results/evals/dr_grpo/Qwen_Qwen2.5-0.5B-Instruct_20261213_134029.json`
+  - `results/evals/dr_grpo/Qwen_Qwen2.5-0.5B-Instruct_20261213_134029_audit.json`
+- **Training Curve:**
+  - Correctness reward: `27.5%` (step 5) → **`45.0%`** (step 300)
+  - Mean completion length: `185.2` (step 5) → **`268.9`** tokens (step 300)
+  - KL: `0.00008` → **`0.0054`** (half of standard GRPO's `0.0109`) | Entropy: `0.509` → `0.283`
+- **Held-out Eval (`test[:100]`, exact same harness as Run 0 & Run 3):**
+  - **GSM8K:** `36.0%` → **`41.0%`** (**+5.0 pts** vs base, -4.0 pts vs standard GRPO), `avg_word_length: 168.8`, `self_check_rate: 0.0%`
+  - **MATH-500 (OOD):** `35.0%` → **`35.0%`** (**preserved OOD accuracy**, vs `32.0%` for standard GRPO)
+- **Finding:** Removing std/length normalization (`Dr. GRPO`) halved KL drift (`0.0054` vs `0.0109`) and preserved out-of-distribution MATH-500 accuracy (`35%`), while standard GRPO achieved higher in-domain GSM8K accuracy (`45%` vs `41%`).
