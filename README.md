@@ -16,6 +16,7 @@ ThinkTank implements **Group Relative Policy Optimization (GRPO)** from scratch 
 | **Phase 3 TRL + vLLM** (GSM8K 0.5B, 300 steps) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 45.0%** | **+9.0 pts**; train length `187 → 284` tokens; MATH-500 OOD: `32.0%` |
 | **Phase 4 Ablation** (Dr. GRPO, GSM8K 0.5B) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 41.0%** | **+5.0 pts**; half KL (`0.0054`); MATH-500 OOD preserved (`35.0%`) |
 | **Phase 4 Ablation** (No KL `β=0`, GSM8K 0.5B) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 50.0%** | **+14.0 pts** (best); MATH-500 OOD preserved (`35.0%`) |
+| **Phase 4 Ablation** (No Format Reward, GSM8K 0.5B) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 46.0%** | **+10.0 pts**; MATH-500 OOD: `33.0%` |
 
 Full run details and commands are recorded in [docs/experiment_log.md](docs/experiment_log.md) and [docs/report.md](docs/report.md).
 

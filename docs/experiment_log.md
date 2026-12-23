@@ -105,3 +105,21 @@ Running log of all baselines, training runs, and audits. Updated after every exp
   - **GSM8K:** `36.0%` → **`50.0%`** (**+14.0 pts** vs base, best run so far!), `avg_word_length: 177.4`
   - **MATH-500 (OOD):** `35.0%` → **`35.0%`** (`avg_word_length: 266.8`, `self_check_rate: 7.0%`)
 - **Finding:** With LoRA + PPO ratio clipping, removing the KL penalty (`beta = 0.0`) did not collapse over 300 steps and produced the strongest GSM8K accuracy (**50.0%**) while preserving MATH-500 OOD accuracy (**35.0%**).
+
+---
+
+## Run 6: Phase 4 Ablation — No Format Reward on GSM8K (`Qwen/Qwen2.5-0.5B-Instruct`)
+- **Date:** 2026-12-25
+- **Hardware:** Google Colab Tesla T4 (16 GB VRAM), `fp16`, LoRA `r=16`, `use_vllm: true`
+- **Config:** `configs/ablations/no_format_reward.yaml` (`use_format_reward: false`, `max_steps: 300`)
+- **Artifacts:**
+  - `results/no_format_reward_0.5b/metrics.jsonl`
+  - `results/evals/no_format_reward/Qwen_Qwen2.5-0.5B-Instruct_20261225_090350.json`
+  - `results/evals/no_format_reward/Qwen_Qwen2.5-0.5B-Instruct_20261225_090350_audit.json`
+- **Training Curve:**
+  - Correctness reward: `27.5%` (step 5) → `42.5%` (step 300)
+  - Mean completion length: `186.8` → **`287.1`** tokens | KL: `0.0092` | Entropy: `0.508` → `0.245`
+- **Held-out Eval (`test[:100]`):**
+  - **GSM8K:** `36.0%` → **`46.0%`** (**+10.0 pts** vs base, +1.0 pt vs Standard GRPO), `avg_word_length: 178.4`
+  - **MATH-500 (OOD):** `35.0%` → `33.0%` (`avg_word_length: 267.7`, `self_check_rate: 6.0%`)
+- **Finding:** Removing the format bonus slightly improved both GSM8K (`46%` vs `45%`) and MATH-500 (`33%` vs `32%`) on an instruct model that already formats answers with `\boxed{}`.
