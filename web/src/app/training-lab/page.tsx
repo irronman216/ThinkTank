@@ -36,25 +36,28 @@ export default function TrainingLabPage() {
   const drGrpoRows = runsMap["dr_grpo_0.5b"] ?? [];
   const noKlRows = runsMap["no_kl_0.5b"] ?? [];
   const noFmtRows = runsMap["no_format_reward_0.5b"] ?? [];
+  const g4Rows = runsMap["group_size_4_0.5b"] ?? [];
   const countdownRows = runsMap["scratch_countdown"] ?? [];
   const hasGsm8k = gsm8kRows.length > 0;
   const hasDrGrpo = drGrpoRows.length > 0;
   const hasNoKl = noKlRows.length > 0;
   const hasNoFmt = noFmtRows.length > 0;
+  const hasG4 = g4Rows.length > 0;
 
-  const [runKey, setRunKey] = useState<"no_kl" | "no_fmt" | "gsm8k" | "dr_grpo" | "3op" | "4op">(
-    hasNoKl ? "no_kl" : hasGsm8k ? "gsm8k" : "3op"
-  );
+  const [runKey, setRunKey] = useState<
+    "no_kl" | "no_fmt" | "g4" | "gsm8k" | "dr_grpo" | "3op" | "4op"
+  >(hasNoKl ? "no_kl" : hasGsm8k ? "gsm8k" : "3op");
   const [metric, setMetric] = useState<(typeof METRICS)[number]["key"]>("correct_rate");
 
   const rows = useMemo(() => {
     if (runKey === "no_kl") return noKlRows;
     if (runKey === "no_fmt") return noFmtRows;
+    if (runKey === "g4") return g4Rows;
     if (runKey === "gsm8k") return gsm8kRows;
     if (runKey === "dr_grpo") return drGrpoRows;
     if (countdownRows.length <= 100) return countdownRows;
     return runKey === "4op" ? countdownRows.slice(0, 100) : countdownRows.slice(100);
-  }, [noKlRows, noFmtRows, gsm8kRows, drGrpoRows, countdownRows, runKey]);
+  }, [noKlRows, noFmtRows, g4Rows, gsm8kRows, drGrpoRows, countdownRows, runKey]);
 
   const activeMetric = METRICS.find((m) => m.key === metric) ?? METRICS[0];
 
@@ -92,6 +95,18 @@ export default function TrainingLabPage() {
               }`}
             >
               Run 6: No Format Reward
+            </button>
+          )}
+          {hasG4 && (
+            <button
+              onClick={() => setRunKey("g4")}
+              className={`rounded-md px-3 py-1.5 font-medium transition ${
+                runKey === "g4"
+                  ? "bg-emerald-500 text-zinc-950"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Run 7: Group Size 4
             </button>
           )}
           {hasGsm8k && (

@@ -123,3 +123,21 @@ Running log of all baselines, training runs, and audits. Updated after every exp
   - **GSM8K:** `36.0%` → **`46.0%`** (**+10.0 pts** vs base, +1.0 pt vs Standard GRPO), `avg_word_length: 178.4`
   - **MATH-500 (OOD):** `35.0%` → `33.0%` (`avg_word_length: 267.7`, `self_check_rate: 6.0%`)
 - **Finding:** Removing the format bonus slightly improved both GSM8K (`46%` vs `45%`) and MATH-500 (`33%` vs `32%`) on an instruct model that already formats answers with `\boxed{}`.
+
+---
+
+## Run 7: Phase 4 Ablation — Group Size `G = 4` on GSM8K (`Qwen/Qwen2.5-0.5B-Instruct`)
+- **Date:** 2026-12-25
+- **Hardware:** Google Colab Tesla T4 (16 GB VRAM), `fp16`, LoRA `r=16`, `use_vllm: true`
+- **Config:** `configs/ablations/group_size_4.yaml` (`num_generations: 4`, `max_steps: 300`)
+- **Artifacts:**
+  - `results/group_size_4_0.5b/metrics.jsonl`
+  - `results/evals/group_size_4/Qwen_Qwen2.5-0.5B-Instruct_20261225_115837.json`
+  - `results/evals/group_size_4/Qwen_Qwen2.5-0.5B-Instruct_20261225_115837_audit.json`
+- **Training Curve:**
+  - Correctness reward: `40.0%` (step 5) → `35.0%` (step 300)
+  - Mean completion length: `201.8` → **`341.7`** tokens | KL: `0.0040` | Entropy: `0.341` → **`0.403`**
+- **Held-out Eval (`test[:100]`):**
+  - **GSM8K:** `36.0%` → **`45.0%`** (+9.0 pts vs base, tied with `G=8`)
+  - **MATH-500 (OOD):** `35.0%` → **`29.0%`** (-6.0 pts, largest OOD drop across all runs)
+- **Finding:** Smaller group size (`G=4`) matched `G=8` on in-domain GSM8K (`45%`), but produced noisier advantage estimates (entropy rose `0.341 → 0.403`) and hurt OOD MATH-500 generalization (`29%`).
