@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowRight, FlaskConical, History, Sparkles, Terminal } from "lucide-react";
 
 const STATS = [
-  { label: "GSM8K (0.5B RL)", value: "36% → 45%", note: "+9.0 pts after 300 TRL+vLLM steps" },
-  { label: "MATH-500 (0.5B)", value: "35% / 32%", note: "Base vs. GSM8K-only OOD eval" },
+  { label: "GSM8K (0.5B RL)", value: "36% → 50%", note: "+14.0 pts with No-KL GRPO (best)" },
+  { label: "MATH-500 (0.5B)", value: "35% → 35%", note: "OOD preserved in No-KL & Dr. GRPO" },
   { label: "Countdown Tag Rate", value: "0% → 100%", note: "100-step scratch GRPO" },
   { label: "Verified Unit Tests", value: "37 / 37", note: "Verifiers, GRPO, TRL, Audit" },
 ];

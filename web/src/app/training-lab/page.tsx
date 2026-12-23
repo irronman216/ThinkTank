@@ -34,21 +34,24 @@ export default function TrainingLabPage() {
   const runsMap = labData.runs as Record<string, MetricRow[]>;
   const gsm8kRows = runsMap["gsm8k_grpo_0.5b"] ?? [];
   const drGrpoRows = runsMap["dr_grpo_0.5b"] ?? [];
+  const noKlRows = runsMap["no_kl_0.5b"] ?? [];
   const countdownRows = runsMap["scratch_countdown"] ?? [];
   const hasGsm8k = gsm8kRows.length > 0;
   const hasDrGrpo = drGrpoRows.length > 0;
+  const hasNoKl = noKlRows.length > 0;
 
-  const [runKey, setRunKey] = useState<"gsm8k" | "dr_grpo" | "3op" | "4op">(
-    hasGsm8k ? "gsm8k" : "3op"
+  const [runKey, setRunKey] = useState<"no_kl" | "gsm8k" | "dr_grpo" | "3op" | "4op">(
+    hasNoKl ? "no_kl" : hasGsm8k ? "gsm8k" : "3op"
   );
   const [metric, setMetric] = useState<(typeof METRICS)[number]["key"]>("correct_rate");
 
   const rows = useMemo(() => {
+    if (runKey === "no_kl") return noKlRows;
     if (runKey === "gsm8k") return gsm8kRows;
     if (runKey === "dr_grpo") return drGrpoRows;
     if (countdownRows.length <= 100) return countdownRows;
     return runKey === "4op" ? countdownRows.slice(0, 100) : countdownRows.slice(100);
-  }, [gsm8kRows, drGrpoRows, countdownRows, runKey]);
+  }, [noKlRows, gsm8kRows, drGrpoRows, countdownRows, runKey]);
 
   const activeMetric = METRICS.find((m) => m.key === metric) ?? METRICS[0];
 
@@ -64,6 +67,18 @@ export default function TrainingLabPage() {
         </div>
 
         <div className="flex flex-wrap rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">
+          {hasNoKl && (
+            <button
+              onClick={() => setRunKey("no_kl")}
+              className={`rounded-md px-3 py-1.5 font-medium transition ${
+                runKey === "no_kl"
+                  ? "bg-emerald-500 text-zinc-950"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Run 5: No KL (β=0)
+            </button>
+          )}
           {hasGsm8k && (
             <button
               onClick={() => setRunKey("gsm8k")}
