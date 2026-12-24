@@ -6,18 +6,20 @@ ThinkTank implements **Group Relative Policy Optimization (GRPO)** from scratch 
 
 ---
 
-## Verified Local Results (`Qwen/Qwen2.5-0.5B-Instruct`, RTX 5070 8 GB)
+## Pilot Results (`Qwen/Qwen2.5-0.5B-Instruct`, `n=100`, single seed)
 
-| Experiment | Metric | Result | Notes |
+> Full-set (`1,319` GSM8K / `500` MATH-500) and multi-seed runs are needed to separate ablation differences (`41%–50%`) from sampling noise (~±10% 95% CI at `n=100`). See [docs/report.md](docs/report.md) for Wilson CIs, paired McNemar tests, and formatting/extraction analysis.
+
+| Experiment | Benchmark | `pass@1` (95% CI) | Notes |
 |---|---|---|---|
-| **Phase 0 Baseline** | GSM8K (`test[:100]`) `pass@1` | **36.0%** | `0.0%` `<think>`/`<answer>` tag compliance |
-| **Phase 0 Baseline** | MATH-500 (`test[:100]`) `pass@1` | **35.0%** | `8.0%` self-check phrase rate |
-| **Phase 2 Scratch GRPO** (3-op Countdown, 100 steps) | Format compliance | **0.0% → 100.0%** | `eval_accuracy`: `0% → 2%`; length collapsed `270 → 76` tokens |
-| **Phase 3 TRL + vLLM** (GSM8K 0.5B, 300 steps) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 45.0%** | **+9.0 pts**; train length `187 → 284` tokens; MATH-500 OOD: `32.0%` |
-| **Phase 4 Ablation** (Dr. GRPO, GSM8K 0.5B) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 41.0%** | **+5.0 pts**; half KL (`0.0054`); MATH-500 OOD preserved (`35.0%`) |
-| **Phase 4 Ablation** (No KL `β=0`, GSM8K 0.5B) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 50.0%** | **+14.0 pts** (best); MATH-500 OOD preserved (`35.0%`) |
-| **Phase 4 Ablation** (No Format Reward, GSM8K 0.5B) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 46.0%** | **+10.0 pts**; MATH-500 OOD: `33.0%` |
-| **Phase 4 Ablation** (Group Size `G=4`, GSM8K 0.5B) | GSM8K (`test[:100]`) `pass@1` | **36.0% → 45.0%** | **+9.0 pts**; MATH-500 OOD dropped to `29.0%` |
+| **Phase 0 Baseline** | `GSM8K[:100]` | `36.0%` `[27.3, 45.8]` | `60%` `\boxed{}` rate; `0%` `<think>` tags |
+| **Phase 0 Baseline** | `MATH-500[:100]` | `35.0%` `[26.4, 44.7]` | `90%` `\boxed{}` rate; `8%` self-check rate |
+| **Phase 2 Scratch GRPO** (3-op Countdown) | Format compliance | `0.0% → 100.0%` | Proves format learning; eval acc `0% → 2%` |
+| **Phase 3 Standard GRPO** (`G=8, β=0.04`) | `GSM8K[:100]` | `45.0%` `[35.6, 54.8]` | McNemar `p=0.093`; `MATH-500[:100]`: `32.0%` |
+| **Phase 4 Dr. GRPO** (`scale_rewards=false`, `loss_type=dr_grpo`) | `GSM8K[:100]` | `41.0%` `[31.9, 50.8]` | McNemar `p=0.359`; `MATH-500[:100]`: `35.0%` |
+| **Phase 4 No Format Reward** | `GSM8K[:100]` | `46.0%` `[36.6, 55.7]` | McNemar `p=0.064`; `MATH-500[:100]`: `33.0%` |
+| **Phase 4 Group Size 4** (`G=4`) | `GSM8K[:100]` | `45.0%` `[35.6, 54.8]` | McNemar `p=0.078`; `MATH-500[:100]`: `29.0%` |
+| **Phase 4 No KL** (`β=0.0`) | `GSM8K[:100]` | **`50.0%`** `[40.4, 59.6]` | **McNemar `p=0.0125`**; `MATH-500[:100]`: `35.0%` |
 
 Full run details and commands are recorded in [docs/experiment_log.md](docs/experiment_log.md) and [docs/report.md](docs/report.md).
 

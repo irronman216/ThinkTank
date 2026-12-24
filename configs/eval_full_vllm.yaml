@@ -1,0 +1,16 @@
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+backend: vllm  # Run on Colab/Linux GPU
+datasets:
+  - name: gsm8k
+    split: test
+    max_samples: null  # Full 1,319 test questions
+  - name: math500
+    split: test
+    max_samples: null  # Full 500 test questions
+generation:
+  temperature: 0.7
+  top_p: 0.95
+  max_new_tokens: 1024
+  num_samples: 16      # Enables pass@1, pass@4, pass@16
+seed: 42
+output_dir: results/evals/full_pass_at_k

@@ -8,6 +8,7 @@ import yaml
 
 from thinktank.analysis.hacking_audit import audit_eval_report, detect_hacking_signals
 from thinktank.analysis.plots import export_training_lab_json, load_metrics_jsonl
+from thinktank.analysis.stats import audit_extraction_failures, mcnemar_exact_p, wilson_ci
 
 
 def test_detect_hacking_signals() -> None:
@@ -81,3 +82,21 @@ def test_ablation_configs_valid(cfg_path: Path) -> None:
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
     assert "trl" in cfg
     assert "rewards" in cfg
+
+
+def test_stats_wilson_mcnemar_and_audit() -> None:
+    mean, lo, hi = wilson_ci(50, 100)
+    assert mean == pytest.approx(0.5)
+    assert 0.39 < lo < 0.41
+    assert 0.59 < hi < 0.61
+
+    mc = mcnemar_exact_p([True, False, False, False], [False, True, True, True])
+    assert mc["base_only"] == 1
+    assert mc["other_only"] == 3
+
+    aud = audit_extraction_failures(
+        [{"completions": [r"\boxed{42}"]}, {"completions": ["The answer is 7."]}]
+    )
+    assert aud["total"] == 2
+    assert aud["has_boxed"] == 1
+    assert aud["empty_extract"] == 0
