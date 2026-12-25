@@ -119,18 +119,30 @@ def generate_vllm(
     model_name: str,
     prompts: list[str],
     gen_cfg: dict[str, Any],
+    adapter_path: str | None = None,
 ) -> list[list[str]]:
     """Generate num_samples completions per prompt using vLLM (Linux/WSL2)."""
+    import torch
     from vllm import LLM, SamplingParams
 
-    llm = LLM(model=model_name, dtype="bfloat16")
+    dtype = (
+        "float16"
+        if (torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] < 8)
+        else "bfloat16"
+    )
+    llm = LLM(model=model_name, dtype=dtype, enable_lora=bool(adapter_path))
     params = SamplingParams(
         n=int(gen_cfg.get("num_samples", 1)),
         temperature=float(gen_cfg.get("temperature", 0.0)),
         top_p=float(gen_cfg.get("top_p", 1.0)),
         max_tokens=int(gen_cfg.get("max_new_tokens", 1024)),
     )
-    outputs = llm.generate(prompts, params)
+    lora_req = None
+    if adapter_path:
+        from vllm.lora.request import LoRARequest
+
+        lora_req = LoRARequest("thinktank_adapter", 1, adapter_path)
+    outputs = llm.generate(prompts, params, lora_request=lora_req)
     return [[candidate.text for candidate in req.outputs] for req in outputs]
 
 
@@ -179,7 +191,9 @@ def run_evaluation(config: dict[str, Any]) -> dict[str, Any]:
         prompts = format_prompts(model_name, [item["problem"] for item in items])
 
         if backend == "vllm":
-            completions_per_item = generate_vllm(model_name, prompts, gen_cfg)
+            completions_per_item = generate_vllm(
+                model_name, prompts, gen_cfg, adapter_path=config.get("adapter_path")
+            )
         elif backend == "transformers":
             completions_per_item = generate_transformers(
                 model_name, prompts, gen_cfg, adapter_path=config.get("adapter_path")
