@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ArrowRight, FlaskConical, History, Sparkles, Terminal } from "lucide-react";
 
 const STATS = [
-  { label: "GSM8K (0.5B RL)", value: "36% → 50%", note: "+14.0 pts with No-KL GRPO (best)" },
-  { label: "MATH-500 (0.5B)", value: "35% → 35%", note: "OOD preserved in No-KL & Dr. GRPO" },
-  { label: "Countdown Tag Rate", value: "0% → 100%", note: "100-step scratch GRPO" },
-  { label: "Verified Unit Tests", value: "37 / 37", note: "Verifiers, GRPO, TRL, Audit" },
+  { label: "Full GSM8K pass@1", value: "33.7% → 47.0%", note: "Strict (+13.3); Lenient: +2.7 pts" },
+  { label: "Full GSM8K pass@16", value: "82.7% → 84.8%", note: "Reliability + \\boxed{} (48%→95%)" },
+  { label: "Full MATH-500 (n=500)", value: "27.5% → 28.8%", note: "No sig. OOD shift (p=0.688)" },
+  { label: "Verified Unit Tests", value: "38 / 38", note: "Verifiers, GRPO, TRL, Stats" },
 ];
 
 const CARDS = [
@@ -43,12 +43,12 @@ export default function HomePage() {
           RLVR Research Project · PyTorch + TRL + vLLM
         </div>
         <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-white sm:text-5xl">
-          Teaching a small model to think, using only right-or-wrong feedback.
+          An empirical study of what RLVR changes in a 0.5B model.
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-zinc-400">
           ThinkTank implements Group Relative Policy Optimization (GRPO) from scratch in PyTorch and
-          scales it with Hugging Face TRL + vLLM on Qwen2.5 (0.5B–1.5B) models—measuring reasoning
-          emergence, pass@k, length collapse, and reward hacking end to end.
+          scales it with Hugging Face TRL + vLLM on Qwen2.5-0.5B-Instruct—measuring pass@k,
+          answer-formatting effects, and reward hacking end to end.
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           <Link

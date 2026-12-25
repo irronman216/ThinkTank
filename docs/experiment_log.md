@@ -2,6 +2,8 @@
 
 Running log of all baselines, training runs, and audits. Updated after every experiment so all metrics and findings stay reproducible.
 
+> **Note:** Findings in Runs 0–7 were written at `n = 100`, single seed, before the statistical audit; see [docs/report.md](report.md) for qualified conclusions.
+
 ---
 
 ## Run 0: Phase 0 Baseline (`Qwen/Qwen2.5-0.5B-Instruct`)
@@ -141,3 +143,41 @@ Running log of all baselines, training runs, and audits. Updated after every exp
   - **GSM8K:** `36.0%` → **`45.0%`** (+9.0 pts vs base, tied with `G=8`)
   - **MATH-500 (OOD):** `35.0%` → **`29.0%`** (-6.0 pts, largest OOD drop across all runs)
 - **Finding:** Smaller group size (`G=4`) matched `G=8` on in-domain GSM8K (`45%`), but produced noisier advantage estimates (entropy rose `0.341 → 0.403`) and hurt OOD MATH-500 generalization (`29%`).
+
+---
+
+## Run 8: Full-Set `pass@k` Evaluation (`n = 1,319` GSM8K, `n = 500` MATH-500, `k = 1, 4, 16`)
+- **Date:** 2026-12-26
+- **Hardware:** Google Colab Tesla T4 (`vLLM`, `float16`, `temperature = 0.7`, `num_samples = 16`)
+- **Config:** `configs/eval_full_vllm.yaml` (Base vs. `No-KL` LoRA)
+- **Artifacts:** `results/evals/full_pass_at_k_summary.json`
+- **Results:**
+  - **GSM8K (`n = 1,319`, `21,104` samples):**
+    - Base: `pass@1 = 33.67%`, `pass@4 = 62.36%`, `pass@16 = 82.71%` (`\boxed{}` rate: `48.1%`)
+    - **No-KL:** **`pass@1 = 46.96%`** (**+13.29 pts**), **`pass@4 = 70.14%`**, **`pass@16 = 84.76%`** (`\boxed{}` rate: **`94.9%`**)
+    - McNemar exact: sample-0 **`p = 1.2 × 10⁻²⁰`**, any-of-16 `p = 0.0465`
+  - **MATH-500 (`n = 500`, `8,000` samples):**
+    - Base: `pass@1 = 27.50%`, `pass@4 = 48.14%`, `pass@16 = 66.60%`
+    - No-KL: `pass@1 = 28.76%`, `pass@4 = 47.42%`, `pass@16 = 64.60%` (McNemar sample-0 `p = 0.688`, any-of-16 `p = 0.295`)
+- **Finding:** On full GSM8K, `pass@1` jumped +13.3 pts (`p = 1.2e-20`) while `pass@16` moved +2.1 pts, showing RLVR primarily boosted first-try reliability and `\boxed{}` formatting on problems already within the base model's 16-sample reach.
+
+---
+
+## Run 9: Disjoint `test[100:]` Confirmation Re-Score
+- **Date:** 2026-12-26
+- **Source:** Saved per-sample outputs from Run 8 (`GSM8K[100:]`, `n = 1,219`; `MATH-500[100:]`, `n = 400`)
+- **Results:**
+  - **GSM8K (`n = 1,219`):** Base `pass@1 = 33.82%` (`pass@16 = 82.94%`) vs. No-KL `pass@1 = 47.07%` (**+13.25 pts**, `pass@16 = 84.82%`), sample-0 McNemar **`p = 7.0 × 10⁻¹⁹`**.
+  - **MATH-500 (`n = 400`):** Base `pass@1 = 25.97%` vs. No-KL `pass@1 = 27.34%` (sample-0 McNemar `p = 0.653`).
+- **Finding:** Rules out test-set selection bias from picking No-KL on `GSM8K[:100]`.
+
+---
+
+## Run 10: Lenient Last-Number Extractor Re-Score (`n = 1,319`, sample-0)
+- **Date:** 2026-12-26
+- **Source:** Saved sample-0 completions from Run 8 (`GSM8K`, `n = 1,319`)
+- **Method:** Extracted the last number anywhere in each completion instead of requiring `<answer>` / `\boxed{}` / last line.
+- **Results:**
+  - **Strict:** Base `32.07%` → No-KL `45.87%` (**+13.80 pts**, `p = 1.2 × 10⁻²⁰`)
+  - **Lenient:** Base `42.61%` → No-KL `45.26%` (**+2.65 pts**, `p = 0.0552`)
+- **Finding:** ~80% of the strict-extractor gain is explained by `\boxed{}` formatting (`48.1% → 94.9%`); the ~2.7 pt residual gain is not statistically distinguishable from zero at `p < 0.05` (`p = 0.055`).
